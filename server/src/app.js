@@ -6,6 +6,7 @@ import { testDatabaseConnection } from './config/db.js';
 import requireAuth from './middleware/requireAuth.js';
 import errorHandler from './middleware/errorHandler.js';
 import categoryRoutes from './routes/categoryRoutes.js';
+import spaceRoutes from './routes/spaceRoutes.js';
 
 const app = express();
 
@@ -64,6 +65,7 @@ app.get('/api/me', requireAuth, (req, res) => {
 });
 
 app.use('/api/categories', categoryRoutes);
+app.use('/api/spaces', spaceRoutes);
 
 app.use(errorHandler);
 
