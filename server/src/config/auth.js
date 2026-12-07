@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { betterAuth } from 'better-auth';
 import pool from './db.js';
+import { ensureDefaultFinancialSpace } from '../services/onboardingService.js';
 
 const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
 
@@ -11,6 +12,15 @@ export const auth = betterAuth({
   trustedOrigins: [clientUrl],
   emailAndPassword: {
     enabled: true,
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await ensureDefaultFinancialSpace(user.id);
+        },
+      },
+    },
   },
 });
 

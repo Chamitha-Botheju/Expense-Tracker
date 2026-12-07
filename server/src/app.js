@@ -3,6 +3,9 @@ import cors from 'cors';
 import { toNodeHandler } from 'better-auth/node';
 import auth from './config/auth.js';
 import { testDatabaseConnection } from './config/db.js';
+import requireAuth from './middleware/requireAuth.js';
+import errorHandler from './middleware/errorHandler.js';
+import categoryRoutes from './routes/categoryRoutes.js';
 
 const app = express();
 
@@ -45,5 +48,23 @@ app.get('/api/health/db', async (req, res) => {
     });
   }
 });
+
+app.get('/api/me', requireAuth, (req, res) => {
+  res.json({
+    user: {
+      id: req.user.id,
+      name: req.user.name,
+      email: req.user.email,
+      emailVerified: req.user.emailVerified,
+      image: req.user.image ?? null,
+      createdAt: req.user.createdAt,
+    },
+    defaultSpace: req.defaultSpace,
+  });
+});
+
+app.use('/api/categories', categoryRoutes);
+
+app.use(errorHandler);
 
 export default app;
