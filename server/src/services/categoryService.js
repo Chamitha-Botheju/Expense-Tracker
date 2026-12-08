@@ -25,7 +25,7 @@ function handleCategoryDbError(error, contextMessage) {
   }
 
   if (
-    error.code === '23503' &&
+    (error.code === '23503' || error.code === '23001') &&
     CATEGORY_FK_CONSTRAINTS.has(error.constraint)
   ) {
     throw new AppError(409, contextMessage);

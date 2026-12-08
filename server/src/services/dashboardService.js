@@ -153,9 +153,15 @@ export async function getDashboardSummary(userId, { space_id } = {}) {
         t.transaction_date,
         t.created_at
       FROM transactions t
-      LEFT JOIN financial_spaces fs_from ON fs_from.id = t.from_space_id
-      LEFT JOIN financial_spaces fs_to ON fs_to.id = t.to_space_id
-      LEFT JOIN categories c ON c.id = t.category_id
+      LEFT JOIN financial_spaces fs_from
+        ON fs_from.id = t.from_space_id
+        AND fs_from.user_id = t.user_id
+      LEFT JOIN financial_spaces fs_to
+        ON fs_to.id = t.to_space_id
+        AND fs_to.user_id = t.user_id
+      LEFT JOIN categories c
+        ON c.id = t.category_id
+        AND c.user_id = t.user_id
       WHERE t.user_id = $1
         AND ($2::uuid IS NULL OR t.from_space_id = $2::uuid OR t.to_space_id = $2::uuid)
       ORDER BY t.transaction_date DESC, t.created_at DESC, t.id DESC

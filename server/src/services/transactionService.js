@@ -183,9 +183,15 @@ async function fetchTransactionByIdWithClient(client, userId, transactionId) {
     `
       SELECT ${TRANSACTION_SELECT_COLUMNS}
       FROM transactions t
-      LEFT JOIN financial_spaces fs_from ON fs_from.id = t.from_space_id
-      LEFT JOIN financial_spaces fs_to ON fs_to.id = t.to_space_id
-      LEFT JOIN categories c ON c.id = t.category_id
+      LEFT JOIN financial_spaces fs_from
+        ON fs_from.id = t.from_space_id
+        AND fs_from.user_id = t.user_id
+      LEFT JOIN financial_spaces fs_to
+        ON fs_to.id = t.to_space_id
+        AND fs_to.user_id = t.user_id
+      LEFT JOIN categories c
+        ON c.id = t.category_id
+        AND c.user_id = t.user_id
       WHERE t.id = $1 AND t.user_id = $2
       LIMIT 1;
     `,
@@ -304,9 +310,15 @@ export async function listTransactions(userId, filters) {
     `
       SELECT ${TRANSACTION_SELECT_COLUMNS}
       FROM transactions t
-      LEFT JOIN financial_spaces fs_from ON fs_from.id = t.from_space_id
-      LEFT JOIN financial_spaces fs_to ON fs_to.id = t.to_space_id
-      LEFT JOIN categories c ON c.id = t.category_id
+      LEFT JOIN financial_spaces fs_from
+        ON fs_from.id = t.from_space_id
+        AND fs_from.user_id = t.user_id
+      LEFT JOIN financial_spaces fs_to
+        ON fs_to.id = t.to_space_id
+        AND fs_to.user_id = t.user_id
+      LEFT JOIN categories c
+        ON c.id = t.category_id
+        AND c.user_id = t.user_id
       ${whereClause}
       ORDER BY ${sortColumn} ${sortOrder}, t.created_at DESC, t.id DESC
       LIMIT $${listParams.length - 1} OFFSET $${listParams.length};
