@@ -139,6 +139,7 @@ export default function TransactionFormDialog({
   const { refreshUser } = useAuth();
   const isEditing = Boolean(transaction);
   const [serverError, setServerError] = useState('');
+  const [serverErrorTransactionId, setServerErrorTransactionId] = useState(null);
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
 
   const defaultSpaceId =
@@ -171,8 +172,6 @@ export default function TransactionFormDialog({
     if (!open) {
       return;
     }
-
-    setServerError('');
 
     if (!transaction) {
       reset({
@@ -260,7 +259,14 @@ export default function TransactionFormDialog({
     watchedType === 'transfer' ||
     watchedType === 'opening_balance';
   const showCategory = watchedType === 'income' || watchedType === 'expense';
+  const showTransferSpaceMessage =
+    watchedType === 'transfer' && activeSpaces.length < 2;
   const matchingCategories = categories.filter((c) => c.type === watchedType);
+
+  function handleOpenChange(nextOpen) {
+    setServerError('');
+    onOpenChange(nextOpen);
+  }
 
   async function onSubmit(values) {
     setServerError('');
@@ -304,13 +310,14 @@ export default function TransactionFormDialog({
       setServerError(
         error?.message || 'Failed to save transaction. Please try again.'
       );
+      setServerErrorTransactionId(transaction?.id ?? null);
     }
   }
 
   const typeMeta = TRANSACTION_TYPE_META[watchedType];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
@@ -324,7 +331,8 @@ export default function TransactionFormDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {serverError ? (
+          {serverError &&
+          serverErrorTransactionId === (transaction?.id ?? null) ? (
             <div
               role="alert"
               className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
@@ -423,6 +431,12 @@ export default function TransactionFormDialog({
                 </p>
               ) : null}
             </div>
+          ) : null}
+
+          {showTransferSpaceMessage ? (
+            <p className="text-xs text-amber-700">
+              You need at least two active financial spaces to make a transfer.
+            </p>
           ) : null}
 
           {showCategory ? (
