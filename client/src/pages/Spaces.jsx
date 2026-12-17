@@ -8,6 +8,7 @@ import {
   RefreshCw,
   RotateCcw,
   Star,
+  Trash2,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -196,6 +197,33 @@ export default function Spaces() {
         return;
       }
       setActionError(error?.message || `Failed to ${actionLabel} financial space.`);
+    } finally {
+      setActionSpaceId(null);
+    }
+  }
+
+  async function handleDeleteSpace(space) {
+    const confirmation =
+      `Delete “${space.name}”? Any positive balance will be transferred to General Finances. A negative balance prevents deletion. Transaction and budget history will be preserved.`;
+
+    if (!window.confirm(confirmation)) return;
+
+    setActionSpaceId(space.id);
+    setActionError('');
+    setSuccessMessage('');
+    try {
+      await api.delete(`/spaces/${space.id}`);
+      setSuccessMessage(
+        'Financial space deleted. Any positive balance was transferred to General Finances, and its history was preserved.'
+      );
+      setLoading(true);
+      setRetryKey((key) => key + 1);
+    } catch (error) {
+      if (error?.status === 401) {
+        refreshUser().catch(() => {});
+        return;
+      }
+      setActionError(error?.message || 'Failed to delete financial space.');
     } finally {
       setActionSpaceId(null);
     }
@@ -398,25 +426,40 @@ export default function Spaces() {
                       </Button>
                     ) : null}
                     {!space.is_default ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleStatusAction(space)}
-                        disabled={isBusy}
-                        className={
-                          isArchived ? '' : 'text-rose-700 hover:text-rose-800'
-                        }
-                      >
-                        {isBusy ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : isArchived ? (
-                          <RotateCcw className="h-3.5 w-3.5" />
-                        ) : (
-                          <Archive className="h-3.5 w-3.5" />
-                        )}
-                        {isArchived ? 'Restore' : 'Archive'}
-                      </Button>
+                      <>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleStatusAction(space)}
+                          disabled={isBusy}
+                          className={
+                            isArchived
+                              ? ''
+                              : 'text-rose-700 hover:text-rose-800'
+                          }
+                        >
+                          {isBusy ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : isArchived ? (
+                            <RotateCcw className="h-3.5 w-3.5" />
+                          ) : (
+                            <Archive className="h-3.5 w-3.5" />
+                          )}
+                          {isArchived ? 'Restore' : 'Archive'}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDeleteSpace(space)}
+                          disabled={isBusy}
+                          className="text-rose-700 hover:text-rose-800"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Delete
+                        </Button>
+                      </>
                     ) : null}
                     {space.is_default && !isArchived ? (
                       <span className="self-center text-xs text-slate-500">

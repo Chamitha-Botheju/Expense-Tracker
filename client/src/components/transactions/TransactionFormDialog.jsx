@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
@@ -141,6 +141,7 @@ export default function TransactionFormDialog({
   const [serverError, setServerError] = useState('');
   const [serverErrorTransactionId, setServerErrorTransactionId] = useState(null);
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
+  const detailRequestIdRef = useRef(0);
 
   const defaultSpaceId =
     activeSpaces.find((s) => s.is_default)?.id || activeSpaces[0]?.id || '';
@@ -169,20 +170,21 @@ export default function TransactionFormDialog({
   const watchedType = watch('type');
 
   useEffect(() => {
-    if (!open) {
-      return;
-    }
+    const requestId = ++detailRequestIdRef.current;
 
-    if (!transaction) {
-      reset({
-        type: 'expense',
-        from_space_id: defaultSpaceId,
-        to_space_id: '',
-        category_id: '',
-        amount: '',
-        description: '',
-        transaction_date: getTodayColomboDate(),
-      });
+    if (!open || !transaction) {
+      setIsLoadingDetail(false);
+      if (open) {
+        reset({
+          type: 'expense',
+          from_space_id: defaultSpaceId,
+          to_space_id: '',
+          category_id: '',
+          amount: '',
+          description: '',
+          transaction_date: getTodayColomboDate(),
+        });
+      }
       return;
     }
 
@@ -202,7 +204,11 @@ export default function TransactionFormDialog({
     api
       .get(`/transactions/${transaction.id}`, { signal: controller.signal })
       .then((data) => {
-        if (controller.signal.aborted || !data?.transaction) {
+        if (
+          controller.signal.aborted ||
+          detailRequestIdRef.current !== requestId ||
+          !data?.transaction
+        ) {
           return;
         }
         const tx = data.transaction;
@@ -217,7 +223,11 @@ export default function TransactionFormDialog({
         });
       })
       .catch((err) => {
-        if (controller.signal.aborted || err?.name === 'AbortError') {
+        if (
+          controller.signal.aborted ||
+          err?.name === 'AbortError' ||
+          detailRequestIdRef.current !== requestId
+        ) {
           return;
         }
         if (err?.status === 401) {
@@ -225,13 +235,17 @@ export default function TransactionFormDialog({
         }
       })
       .finally(() => {
-        if (!controller.signal.aborted) {
+        if (detailRequestIdRef.current === requestId) {
           setIsLoadingDetail(false);
         }
       });
 
     return () => {
       controller.abort();
+      if (detailRequestIdRef.current === requestId) {
+        detailRequestIdRef.current += 1;
+        setIsLoadingDetail(false);
+      }
     };
   }, [open, transaction, defaultSpaceId, reset, refreshUser]);
 
@@ -530,7 +544,7 @@ export default function TransactionFormDialog({
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => handleOpenChange(false)}
               disabled={isSubmitting}
             >
               Cancel

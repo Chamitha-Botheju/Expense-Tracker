@@ -37,6 +37,12 @@ export default function TransactionTable({
     );
   }
 
+  function hasDeletedSpace(tx) {
+    return Boolean(
+      tx.from_space_deleted_at || tx.to_space_deleted_at
+    );
+  }
+
   const startItem =
     pagination.total === 0
       ? 0
@@ -87,6 +93,8 @@ export default function TransactionTable({
                       TRANSACTION_TYPE_META.expense;
                     const Icon = meta.icon;
                     const isArchived = hasArchivedSpace(tx);
+                    const isDeleted = hasDeletedSpace(tx);
+                    const isReadOnly = isArchived || isDeleted;
 
                     return (
                       <TableRow key={tx.id}>
@@ -98,6 +106,11 @@ export default function TransactionTable({
                             <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-amber-700">
                               <Archive className="h-3 w-3" />
                               Archived space (read-only)
+                            </span>
+                          ) : isDeleted ? (
+                            <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-amber-700">
+                              <Archive className="h-3 w-3" />
+                              Deleted space (history retained)
                             </span>
                           ) : null}
                         </TableCell>
@@ -135,10 +148,12 @@ export default function TransactionTable({
                               variant="ghost"
                               size="icon"
                               onClick={() => onEdit(tx)}
-                              disabled={isArchived}
+                              disabled={isReadOnly}
                               title={
-                                isArchived
-                                  ? 'Restore the archived space before editing'
+                                isDeleted
+                                  ? 'Deleted space transactions are read-only'
+                                  : isArchived
+                                    ? 'Restore the archived space before editing'
                                   : 'Edit transaction'
                               }
                               aria-label="Edit transaction"
@@ -150,11 +165,13 @@ export default function TransactionTable({
                               variant="ghost"
                               size="icon"
                               onClick={() => onDelete(tx)}
-                              disabled={isArchived}
+                              disabled={isReadOnly}
                               title={
-                                isArchived
-                                  ? 'Restore the archived space before deleting'
-                                  : 'Delete transaction'
+                                isDeleted
+                                  ? 'Deleted space transactions are read-only'
+                                  : isArchived
+                                    ? 'Restore the archived space before deleting'
+                                    : 'Delete transaction'
                               }
                               aria-label="Delete transaction"
                               className="text-rose-600 hover:bg-rose-50 hover:text-rose-700 disabled:text-slate-400"

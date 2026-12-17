@@ -9,6 +9,7 @@ const BUDGET_SELECT_WITH_SPENDING = `
   b.space_id,
   fs.name AS space_name,
   fs.status AS space_status,
+  fs.deleted_at AS space_deleted_at,
   b.category_id,
   c.name AS category_name,
   TO_CHAR(b.month_start, 'YYYY-MM') AS month,
@@ -77,7 +78,7 @@ async function lockAndVerifyActiveSpaces(client, userId, spaceIds) {
     `
       SELECT id, status
       FROM financial_spaces
-      WHERE id = ANY($1::uuid[]) AND user_id = $2
+      WHERE id = ANY($1::uuid[]) AND user_id = $2 AND deleted_at IS NULL
       ORDER BY id ASC
       FOR UPDATE;
     `,
@@ -123,7 +124,7 @@ async function fetchBudgetByIdWithClient(client, userId, budgetId) {
       SELECT ${BUDGET_SELECT_WITH_SPENDING}
       ${BUDGET_SPENDING_JOINS}
       WHERE b.id = $1 AND b.user_id = $2
-      GROUP BY b.id, fs.name, fs.status, c.name
+      GROUP BY b.id, fs.name, fs.status, fs.deleted_at, c.name
       LIMIT 1;
     `,
     [budgetId, userId]
@@ -217,7 +218,7 @@ export async function listBudgets(userId, filters) {
       SELECT ${BUDGET_SELECT_WITH_SPENDING}
       ${BUDGET_SPENDING_JOINS}
       ${whereClause}
-      GROUP BY b.id, fs.name, fs.status, c.name
+      GROUP BY b.id, fs.name, fs.status, fs.deleted_at, c.name
       ORDER BY b.month_start DESC, LOWER(fs.name) ASC, LOWER(c.name) ASC
       LIMIT $${listParams.length - 1} OFFSET $${listParams.length};
     `,

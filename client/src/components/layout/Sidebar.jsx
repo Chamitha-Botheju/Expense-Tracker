@@ -1,5 +1,11 @@
+import { useRef } from 'react';
 import { Wallet, X } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { NAV_ITEMS } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
@@ -62,6 +68,20 @@ function SidebarContent({ onNavigate }) {
 }
 
 export default function Sidebar({ isOpen, onClose }) {
+  const returnFocusRef = useRef(null);
+
+  function handleOpenAutoFocus() {
+    returnFocusRef.current = document.activeElement;
+  }
+
+  function handleCloseAutoFocus(event) {
+    event.preventDefault();
+    const opener = returnFocusRef.current;
+    if (opener instanceof HTMLElement && opener.isConnected) {
+      opener.focus();
+    }
+  }
+
   return (
     <>
       {/* Desktop sticky sidebar */}
@@ -70,23 +90,24 @@ export default function Sidebar({ isOpen, onClose }) {
       </aside>
 
       {/* Mobile slide-over sidebar */}
-      {isOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation menu"
+      <Dialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) onClose();
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          onOpenAutoFocus={handleOpenAutoFocus}
+          onCloseAutoFocus={handleCloseAutoFocus}
+          className="!fixed !inset-y-0 !left-0 !top-0 !h-full !w-64 !max-w-[80vw] !translate-x-0 !translate-y-0 !rounded-none !border-0 !bg-slate-900 !p-0 !shadow-xl sm:!max-w-[80vw]"
         >
-          <div
-            className="fixed inset-0 bg-slate-950/50"
-            onClick={onClose}
-            aria-hidden="true"
-          />
-          <aside className="relative z-10 w-64 max-w-[80vw] shrink-0 shadow-xl">
+          <DialogTitle className="sr-only">SpendWise navigation</DialogTitle>
+          <aside className="h-full w-full">
             <SidebarContent onNavigate={onClose} />
           </aside>
-        </div>
-      ) : null}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

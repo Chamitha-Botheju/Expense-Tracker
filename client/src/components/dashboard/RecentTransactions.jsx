@@ -131,7 +131,12 @@ export default function RecentTransactions({
                         {tx.category_name || '—'}
                       </TableCell>
                       <TableCell className="text-slate-600">
-                        {getSpaceLabel(tx)}
+                        <div>{getSpaceLabel(tx)}</div>
+                        {tx.from_space_deleted_at || tx.to_space_deleted_at ? (
+                          <span className="text-[11px] text-amber-700">
+                            Deleted space · history retained
+                          </span>
+                        ) : null}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-slate-600">
                         {formatTransactionDate(tx.transaction_date)}

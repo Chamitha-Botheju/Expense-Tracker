@@ -10,6 +10,7 @@ import {
 import {
   archiveSpace,
   createSpace,
+  deleteSpace,
   getSpaceById,
   listSpaces,
   restoreSpace,
@@ -94,6 +95,19 @@ router.patch(
       status: 'ok',
       message: 'Financial space restored',
       space,
+    });
+  }
+);
+
+router.delete(
+  '/:id',
+  validate({ params: spaceIdParamSchema }),
+  async (req, res) => {
+    const result = await deleteSpace(req.user.id, req.validated.params.id);
+    res.json({
+      status: 'ok',
+      message: 'Financial space deleted. Its history has been preserved.',
+      ...result,
     });
   }
 );

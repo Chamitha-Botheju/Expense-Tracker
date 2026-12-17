@@ -21,8 +21,10 @@ const TRANSACTION_SELECT_COLUMNS = `
   t.type,
   t.from_space_id,
   fs_from.name AS from_space_name,
+  fs_from.deleted_at AS from_space_deleted_at,
   t.to_space_id,
   fs_to.name AS to_space_name,
+  fs_to.deleted_at AS to_space_deleted_at,
   t.category_id,
   c.name AS category_name,
   t.amount,
@@ -67,7 +69,7 @@ async function lockAndVerifyActiveSpaces(client, userId, spaceIds) {
     `
       SELECT id, status
       FROM financial_spaces
-      WHERE id = ANY($1::uuid[]) AND user_id = $2
+      WHERE id = ANY($1::uuid[]) AND user_id = $2 AND deleted_at IS NULL
       ORDER BY id ASC
       FOR UPDATE;
     `,

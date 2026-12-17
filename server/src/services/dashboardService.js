@@ -18,7 +18,7 @@ async function resolveDashboardScope(userId, spaceId) {
         status,
         currency_code
       FROM financial_spaces
-      WHERE id = $1 AND user_id = $2
+      WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
       LIMIT 1;
     `,
     [spaceId, userId]
@@ -103,6 +103,7 @@ export async function getDashboardSummary(userId, { space_id } = {}) {
         ON (t.to_space_id = fs.id OR t.from_space_id = fs.id)
         AND t.user_id = fs.user_id
       WHERE fs.user_id = $1
+        AND fs.deleted_at IS NULL
         AND ($2::uuid IS NULL OR fs.id = $2::uuid)
       GROUP BY fs.id
       ORDER BY fs.is_default DESC, fs.status ASC, LOWER(fs.name) ASC;
@@ -144,8 +145,10 @@ export async function getDashboardSummary(userId, { space_id } = {}) {
         t.type,
         t.from_space_id,
         fs_from.name AS from_space_name,
+        fs_from.deleted_at AS from_space_deleted_at,
         t.to_space_id,
         fs_to.name AS to_space_name,
+        fs_to.deleted_at AS to_space_deleted_at,
         t.category_id,
         c.name AS category_name,
         t.amount,

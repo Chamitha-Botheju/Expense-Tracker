@@ -427,6 +427,8 @@ export default function Budgets() {
               const currencyCode =
                 spaceById.get(budget.space_id)?.currency_code || 'LKR';
               const isArchived = budget.space_status === 'archived';
+              const isDeleted = Boolean(budget.space_deleted_at);
+              const isReadOnlySpace = isArchived || isDeleted;
 
               return (
                 <Card
@@ -441,8 +443,11 @@ export default function Budgets() {
                         </CardTitle>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Badge variant="outline">{budget.space_name}</Badge>
-                          {isArchived ? (
+                          {isArchived && !isDeleted ? (
                             <Badge variant="secondary">Archived space</Badge>
+                          ) : null}
+                          {isDeleted ? (
+                            <Badge variant="secondary">Deleted space</Badge>
                           ) : null}
                         </div>
                       </div>
@@ -508,11 +513,12 @@ export default function Budgets() {
                       </div>
                     </div>
 
-                    {isArchived ? (
+                    {isReadOnlySpace ? (
                       <p className="flex items-start gap-1.5 text-xs text-amber-700">
                         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                        This budget is retained for history. Restore the space
-                        before editing its budget.
+                        {isDeleted
+                          ? 'This budget is retained for history. Its financial space has been deleted.'
+                          : 'This budget is retained for history. Restore the space before editing its budget.'}
                       </p>
                     ) : null}
 
@@ -522,9 +528,11 @@ export default function Budgets() {
                         variant="outline"
                         size="sm"
                         onClick={() => openEditDialog(budget)}
-                        disabled={isArchived}
+                        disabled={isReadOnlySpace}
                         title={
-                          isArchived
+                          isDeleted
+                            ? 'Deleted financial spaces cannot have their budgets edited'
+                            : isArchived
                             ? 'Restore the financial space before editing this budget'
                             : 'Edit budget amount'
                         }
