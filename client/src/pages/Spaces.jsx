@@ -8,6 +8,7 @@ import {
   RefreshCw,
   RotateCcw,
   Star,
+  Target,
   Trash2,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -38,6 +39,7 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/lib/api';
 import { formatCurrency } from '@/lib/format';
+import SpaceBudgetsDialog from '@/components/spaces/SpaceBudgetsDialog';
 
 const SPACE_TYPES = [
   { value: 'project', label: 'Project' },
@@ -61,6 +63,8 @@ export default function Spaces() {
   const [statusTab, setStatusTab] = useState('active');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingSpace, setEditingSpace] = useState(null);
+  const [budgetsDialogOpen, setBudgetsDialogOpen] = useState(false);
+  const [budgetSpace, setBudgetSpace] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [actionSpaceId, setActionSpaceId] = useState(null);
@@ -127,6 +131,18 @@ export default function Spaces() {
     if (!open) {
       setActionError('');
       setEditingSpace(null);
+    }
+  }
+
+  function openBudgetsDialog(space) {
+    setBudgetSpace(space);
+    setBudgetsDialogOpen(true);
+  }
+
+  function handleBudgetsDialogOpenChange(open) {
+    setBudgetsDialogOpen(open);
+    if (!open) {
+      setBudgetSpace(null);
     }
   }
 
@@ -414,6 +430,15 @@ export default function Spaces() {
                   </div>
 
                   <div className="mt-auto flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openBudgetsDialog(space)}
+                    >
+                      <Target className="h-3.5 w-3.5" />
+                      View budgets
+                    </Button>
                     {!isArchived ? (
                       <Button
                         type="button"
@@ -583,6 +608,12 @@ export default function Spaces() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <SpaceBudgetsDialog
+        open={budgetsDialogOpen}
+        onOpenChange={handleBudgetsDialogOpenChange}
+        space={budgetSpace}
+      />
     </div>
   );
 }

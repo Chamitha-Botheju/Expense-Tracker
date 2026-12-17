@@ -35,8 +35,12 @@ import {
 } from '@/components/ui/select';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/lib/api';
-import { formatCurrency, formatShortMonth } from '@/lib/format';
+import { formatCurrency } from '@/lib/format';
 import { getTodayColomboDate } from '@/lib/transactionMeta';
+import {
+  formatBudgetMonth,
+  getProgressStyle,
+} from '@/lib/budgetPresentation';
 
 const PAGE_LIMIT = 100;
 const EMPTY_FILTERS = { space_id: 'all', month: '' };
@@ -46,35 +50,6 @@ const EMPTY_FORM = {
   month: getTodayColomboDate().slice(0, 7),
   amount: '',
 };
-
-function getProgressStyle(percentage) {
-  if (percentage > 100) {
-    return {
-      label: 'Over budget',
-      bar: 'bg-rose-600',
-      text: 'text-rose-700',
-      fillColor: '#dc2626',
-    };
-  }
-  if (percentage >= 80) {
-    return {
-      label: 'Near limit',
-      bar: 'bg-amber-500',
-      text: 'text-amber-700',
-      fillColor: '#f59e0b',
-    };
-  }
-  return {
-    label: 'On track',
-    bar: 'bg-emerald-500',
-    text: 'text-emerald-700',
-    fillColor: '#10b981',
-  };
-}
-
-function formatMonth(month) {
-  return formatShortMonth(month) || month || '—';
-}
 
 export default function Budgets() {
   const { refreshUser } = useAuth();
@@ -452,7 +427,7 @@ export default function Budgets() {
                         </div>
                       </div>
                       <span className="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
-                        {formatMonth(budget.month)}
+                        {formatBudgetMonth(budget.month)}
                       </span>
                     </div>
                   </CardHeader>
@@ -697,7 +672,7 @@ export default function Budgets() {
                   {editingBudget.category_name} · {editingBudget.space_name}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {formatMonth(editingBudget.month)} budget
+                  {formatBudgetMonth(editingBudget.month)} budget
                 </p>
               </div>
             )}
@@ -764,7 +739,7 @@ export default function Budgets() {
           <DialogHeader>
             <DialogTitle>Delete budget?</DialogTitle>
             <DialogDescription>
-              Delete the {formatMonth(deletingBudget?.month)} budget for{' '}
+              Delete the {formatBudgetMonth(deletingBudget?.month)} budget for{' '}
               {deletingBudget?.category_name} in {deletingBudget?.space_name}?
               This action cannot be undone.
             </DialogDescription>
