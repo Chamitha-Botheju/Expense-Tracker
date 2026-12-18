@@ -1,15 +1,28 @@
 import 'dotenv/config';
 import { betterAuth } from 'better-auth';
 import pool from './db.js';
+import { webConfig } from './webConfig.js';
 import { ensureDefaultFinancialSpace } from '../services/onboardingService.js';
 
-const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+if (webConfig.production && (!process.env.BETTER_AUTH_SECRET || process.env.BETTER_AUTH_SECRET.length < 32)) {
+  throw new Error('BETTER_AUTH_SECRET must be set to a strong secret in production');
+}
 
 export const auth = betterAuth({
   database: pool,
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:5000',
-  trustedOrigins: [clientUrl],
+  baseURL: webConfig.authBaseUrl,
+  trustedOrigins: [webConfig.clientUrl],
+  ...(webConfig.production && {
+    advanced: {
+      useSecureCookies: true,
+      defaultCookieAttributes: {
+        secure: true,
+        httpOnly: true,
+        sameSite: 'lax',
+      },
+    },
+  }),
   emailAndPassword: {
     enabled: true,
   },

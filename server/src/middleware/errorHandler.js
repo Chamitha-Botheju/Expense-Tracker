@@ -20,7 +20,7 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
-  console.error('Unhandled server error:', err.message);
+  console.error('Unhandled server error');
   return res.status(500).json({
     status: 'error',
     message: 'Internal server error',

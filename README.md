@@ -2,6 +2,9 @@
 
 SpendWise is a full-stack personal expense tracker built with React, Vite, Express, Better Auth, and Neon PostgreSQL.
 
+See the [production deployment guide](docs/deployment.md) for Render, Vercel,
+authentication, TLS, and the database migration procedure.
+
 ## Project Structure
 
 ```text
