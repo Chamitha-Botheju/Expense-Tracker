@@ -1,0 +1,99 @@
+name: SpendWise CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Backend and frontend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: spendwise_test
+          POSTGRES_USER: spendwise_test
+          POSTGRES_PASSWORD: spendwise_ci_only_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U spendwise_test -d spendwise_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      TEST_DATABASE_URL: postgresql://spendwise_test:spendwise_ci_only_password@localhost:5432/spendwise_test
+      BETTER_AUTH_SECRET: spendwise-ci-test-only-secret-0123456789abcdef0123456789abcdef
+      BETTER_AUTH_URL: http://localhost:5000
+      CLIENT_URL: http://localhost:5173
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Validate disposable database target
+        working-directory: server
+        run: npm run db:test:check
+
+      - name: Generate Better Auth test schema
+        working-directory: server
+        run: npm run db:test:auth-schema
+
+      - name: Apply Better Auth test schema
+        working-directory: server
+        run: npm run db:test:auth-apply
+
+      - name: Apply guarded application migrations
+        working-directory: server
+        run: npm run db:test:migrate
+
+      - name: Verify disposable database schema
+        working-directory: server
+        run: npm run db:test:verify
+
+      - name: Run complete backend test suite
+        working-directory: server
+        run: npm test
+
+      - name: Check backend JavaScript syntax
+        working-directory: server
+        shell: bash
+        run: find src test -type f -name '*.js' -print0 | xargs -0 -r -n 1 node --check
+
+      - name: Run complete frontend test suite
+        working-directory: client
+        run: npm test
+
+      - name: Lint frontend
+        working-directory: client
+        run: npm run lint
+
+      - name: Build frontend
+        working-directory: client
+        run: npm run build

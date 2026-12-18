@@ -6,7 +6,14 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "db:migrate": "node src/db/migrate.js"
+    "db:migrate": "node src/db/migrate.js",
+    "db:test:check": "node src/db/verifyTestDatabase.js",
+    "db:test:auth-schema": "node src/db/generateTestAuthSchema.js",
+    "db:test:auth-apply": "node src/db/applyTestAuthSchema.js",
+    "db:test:migrate": "node src/db/migrateTestDatabase.js",
+    "db:test:verify": "node src/db/verifyTestDatabaseSchema.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "keywords": [],
   "author": "",
@@ -19,5 +26,9 @@
     "express": "^5.3.0",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }
