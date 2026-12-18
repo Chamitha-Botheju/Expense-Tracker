@@ -124,7 +124,7 @@ export default function Register() {
                 id="name"
                 type="text"
                 autoComplete="name"
-                placeholder="Chamitha Botheju"
+                placeholder="Tom Cruise"
                 aria-invalid={Boolean(errors.name)}
                 {...register('name')}
               />
