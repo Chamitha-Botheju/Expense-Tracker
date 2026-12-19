@@ -1,16 +1,28 @@
-# React + Vite
+# SpendWise Frontend (`client`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+This directory contains the frontend Single-Page Application (SPA) for **SpendWise — Personal Expense Tracker**.
 
-Currently, two official plugins are available:
+## Purpose
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The client application provides the user interface for authentication, interactive dashboard analytics, financial space management, unified transaction tracking (`income`, `expense`, `transfer`, `opening_balance`), category management, and monthly budget tracking.
 
-## React Compiler
+## Technology Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Core:** React 19, Vite, JavaScript
+- **Routing & Forms:** React Router 7, React Hook Form, Zod
+- **UI & Charts:** Tailwind CSS v4, Radix UI, Lucide React, Recharts
+- **Authentication Client:** Better Auth (`better-auth/react`)
+- **Testing & Linting:** Vitest, Testing Library, Oxlint
 
-## Expanding the Oxlint configuration
+## Setup & Commands
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+For prerequisites, environment configuration, and full-stack local development instructions, see the [root README](../README.md).
+
+Common scripts from `client/`:
+
+```bash
+npm run dev      # Start Vite dev server (http://localhost:5173, proxies /api to localhost:5000)
+npm test         # Run Vitest unit & component tests
+npm run lint     # Run Oxlint
+npm run build    # Build production bundle to dist/
+```
